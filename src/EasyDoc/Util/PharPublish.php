@@ -61,7 +61,7 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
         $this->pharMinimumSize = $pharMinimumSize;
     }
 
-    public function publishPhar(Writer $output = null, string $fileName = null): void
+    public function publishPhar(?Writer $output = null, ?string $fileName = null): void
     {
         if (!EnvVar::toString('GITHUB_TOKEN')) {
             $this->write("PHAR publishing skipped as GITHUB_TOKEN is missing.\n", $output, 'yellow');
@@ -121,7 +121,7 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
         }
     }
 
-    protected function write(string $message, ?Writer $output, string $color = null, string $background = null): void
+    protected function write(string $message, ?Writer $output, ?string $color = null, ?string $background = null): void
     {
         if (!$output) {
             echo $message;

@@ -91,7 +91,7 @@ class EasyDoc extends SimpleCli
      *
      * @return void
      */
-    public function build(string $websiteDirectory, ?string $assetsDirectory, ?string $sourceDirectory, string $baseHref, string $index = null): void
+    public function build(string $websiteDirectory, ?string $assetsDirectory, ?string $sourceDirectory, string $baseHref, ?string $index = null): void
     {
         $this->info('Copying assets from '.var_export($assetsDirectory, true));
         $assetsDirectory && @is_dir($assetsDirectory)

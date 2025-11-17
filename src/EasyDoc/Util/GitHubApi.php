@@ -40,24 +40,24 @@ class GitHubApi extends Http
         $this->apiUrl = $apiUrl;
     }
 
-    protected function prefixRequest(string $prefix, string $url, string $repo = null, $data = null, bool $withToken = true, string $file = null)
+    protected function prefixRequest(string $prefix, string $url, ?string $repo = null, $data = null, bool $withToken = true, ?string $file = null)
     {
         $repo = $repo ?: $this->defaultRepository;
 
         return $this->request("$prefix$repo/$url", $data, $withToken, $file);
     }
 
-    protected function webRequest(string $url, string $repo = null, $data = null, bool $withToken = true, string $file = null)
+    protected function webRequest(string $url, ?string $repo = null, $data = null, bool $withToken = true, ?string $file = null)
     {
         return $this->prefixRequest($this->webUrl, $url, $repo, $data, $withToken, $file);
     }
 
-    protected function apiRequest(string $url, string $repo = null, $data = null, bool $withToken = true, string $file = null)
+    protected function apiRequest(string $url, ?string $repo = null, $data = null, bool $withToken = true, ?string $file = null)
     {
         return $this->prefixRequest($this->apiUrl, $url, $repo, $data, $withToken, $file);
     }
 
-    public function download(string $file, string $url, string $repo = null, $data = null, bool $withToken = true)
+    public function download(string $file, string $url, ?string $repo = null, $data = null, bool $withToken = true)
     {
         return $this->webRequest($url, $repo, $data, $withToken, $file);
     }

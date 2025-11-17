@@ -5,3 +5,4 @@
 /dist/
 /.idea/
 /vendor/
+.phpunit.result.cache

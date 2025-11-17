@@ -40,7 +40,7 @@ class FakePharPublisherWithSizeLimit implements PharPublisher, SizeLimiter
         $this->downloadDirectory = $downloadDirectory;
     }
 
-    public function publishPhar(Writer $output = null, string $fileName = null): void
+    public function publishPhar(?Writer $output = null, ?string $fileName = null): void
     {
         $this->output = $output;
     }

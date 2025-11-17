@@ -58,7 +58,7 @@ class TestCase extends PHPUnitTestCase
         return str_replace("\r\n", "\n", $contents);
     }
 
-    protected function getPathImage(string $path = null)
+    protected function getPathImage(?string $path = null)
     {
         $path = $path ?: $this->tempDirectory;
 

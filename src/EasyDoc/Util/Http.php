@@ -6,7 +6,7 @@ use EasyDoc\Exception\HttpException;
 
 class Http
 {
-    public function request(string $url, $data = null, bool $withToken = false, string $file = null)
+    public function request(string $url, $data = null, bool $withToken = false, ?string $file = null)
     {
         $curl = curl_init();
         curl_setopt($curl, CURLOPT_URL, $url);
