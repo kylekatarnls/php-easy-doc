@@ -173,7 +173,7 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
         $fileSize = filesize($filePath);
 
         if ($fileSize < $this->pharMinimumSize) {
-            // this file is to small
+            // this file is too small
             @unlink($filePath);
             @rmdir($latestPharDestinationDirectory);
             return 0;

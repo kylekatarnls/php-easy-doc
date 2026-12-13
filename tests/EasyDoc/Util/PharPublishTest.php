@@ -41,6 +41,7 @@ class PharPublishTest extends TestCase
 
     /**
      * @covers ::publishPhar
+     * @covers ::publishLatestVersion
      */
     public function testPublishPhar()
     {
@@ -123,6 +124,7 @@ class PharPublishTest extends TestCase
      * @covers ::getPharMinimumSize
      * @covers ::getHumanSize
      * @covers ::formatNumber
+     * @covers ::publishLatestVersion
      */
     public function testMinimumSize()
     {
