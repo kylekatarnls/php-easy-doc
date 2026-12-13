@@ -20,26 +20,18 @@ class Build implements Command
 {
     use Help, Quiet, Verbose;
 
-    const DEFAULT_CONFIG_FILE = '.easy-doc.php';
+    public const DEFAULT_CONFIG_FILE = '.easy-doc.php';
 
-    /**
-     * @var EasyDoc
-     */
-    protected $cli;
+    protected EasyDoc $cli;
 
-    /**
-     * @var array
-     */
-    protected $config = [];
+    protected array $config = [];
 
     /**
      * @argument
      *
      * Config file to be used.
-     *
-     * @var string
      */
-    public $configFile = self::DEFAULT_CONFIG_FILE;
+    public ?string $configFile = self::DEFAULT_CONFIG_FILE;
 
     public function run(SimpleCli $cli): bool
     {
@@ -88,7 +80,7 @@ class Build implements Command
         return true;
     }
 
-    protected function handleConfigFile()
+    protected function handleConfigFile(): bool
     {
         if (!$this->configFile) {
             return false;

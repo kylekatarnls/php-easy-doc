@@ -7,34 +7,18 @@ use SimpleCli\Writer;
 
 class FakePharPublisher implements PharPublisher
 {
-    /**
-     * @var static
-     */
-    public static $lastPublisher = null;
+    public static ?self $lastPublisher = null;
 
-    /**
-     * @var string
-     */
-    public $defaultRepository;
+    public ?Writer $output = null;
 
-    /**
-     * @var string
-     */
-    public $downloadDirectory;
-
-    /**
-     * @var Writer
-     */
-    public $output;
-
-    public function __construct(string $defaultRepository, string $downloadDirectory)
-    {
+    public function __construct(
+        public string $defaultRepository,
+        public string $downloadDirectory,
+    ) {
         static::$lastPublisher = $this;
-        $this->defaultRepository = $defaultRepository;
-        $this->downloadDirectory = $downloadDirectory;
     }
 
-    public function publishPhar(Writer $output = null, string $fileName = null): void
+    public function publishPhar(?Writer $output = null, ?string $fileName = null): void
     {
         $this->output = $output;
     }

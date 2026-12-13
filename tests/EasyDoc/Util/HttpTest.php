@@ -25,20 +25,20 @@ class HttpTest extends TestCase
     }
 
     /**
-     * @covers \EasyDoc\Exception\HttpException::<public>
+     * @covers \EasyDoc\Exception\HttpException::__construct
      * @covers ::request
      */
     public function testRequestError()
     {
         $this->expectException(HttpException::class);
-        $this->expectExceptionMessage(
-            "HTTP error: file:///i-m/pretty/sure/i-do-not-exist.txt failed:\n".
-            "Couldn't open file /i-m/pretty/sure/i-do-not-exist.txt"
+        $this->expectExceptionMessageMatches(
+            "#^HTTP error: file:///i-m/pretty/sure/i-do-not-exist\.txt failed:\n".
+            "(Couldn't|Could not) open file /i-m/pretty/sure/i-do-not-exist\.txt$#"
         );
 
         $http = new Http();
         $file = '/i-m/pretty/sure/i-do-not-exist.txt';
-        $http->request('file://'.(substr($file, 0, 1) === '/' ? '' : '/').$file);
+        $http->request('file://'.(str_starts_with($file, '/') ? '' : '/').$file);
     }
 
     /**
@@ -57,7 +57,7 @@ class HttpTest extends TestCase
     }
 
     /**
-     * @covers \EasyDoc\Exception\HttpException::<public>
+     * @covers \EasyDoc\Exception\HttpException::__construct
      * @covers ::request
      */
     public function testRequestTokenError()

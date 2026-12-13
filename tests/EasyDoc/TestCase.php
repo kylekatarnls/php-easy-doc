@@ -10,8 +10,8 @@ use Symfony\Component\Process\Process;
 
 class TestCase extends PHPUnitTestCase
 {
-    protected $tempDirectory;
-    protected $githubToken;
+    protected string $tempDirectory;
+    protected string|false $githubToken;
 
     protected function setUp(): void
     {
@@ -58,7 +58,7 @@ class TestCase extends PHPUnitTestCase
         return str_replace("\r\n", "\n", $contents);
     }
 
-    protected function getPathImage(string $path = null)
+    protected function getPathImage(?string $path = null): array|string|null
     {
         $path = $path ?: $this->tempDirectory;
 
@@ -79,9 +79,9 @@ class TestCase extends PHPUnitTestCase
         return $image;
     }
 
-    protected function assertDirectoryImage(array $expectedDirectoryImage, string $message = '')
+    protected function assertDirectoryImage(array $expectedDirectoryImage, string $message = ''): void
     {
-        return $this->assertSame($expectedDirectoryImage, $this->getPathImage(), $message);
+        $this->assertSame($expectedDirectoryImage, $this->getPathImage(), $message);
     }
 
     protected function startServer(string $server): Process

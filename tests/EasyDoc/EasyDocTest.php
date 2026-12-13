@@ -47,7 +47,6 @@ class EasyDocTest extends TestCase
     public function testTrimExtension()
     {
         $trimExtension = new ReflectionMethod(EasyDoc::class, 'trimExtension');
-        $trimExtension->setAccessible(true);
         $doc = new EasyDoc();
 
         $this->assertSame('file', $trimExtension->invoke($doc, 'file.md'));
