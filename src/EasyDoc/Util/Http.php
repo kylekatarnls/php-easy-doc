@@ -10,8 +10,8 @@ class Http
         string $url,
         mixed $data = null,
         bool $withToken = false,
-        ?string $file = null
-    ): string {
+        ?string $file = null,
+    ): string|bool {
         $curl = curl_init();
         curl_setopt($curl, CURLOPT_URL, $url);
         curl_setopt($curl, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1.13) Gecko/20080311 Firefox/2.0.0.13');
@@ -52,18 +52,12 @@ class Http
             $error = curl_error($curl);
         }
 
-        curl_close($curl);
-
         if (is_resource($file)) {
             fclose($file);
         }
 
         if ($error !== null) {
             throw new HttpException("$url failed:\n$error");
-        }
-
-        if (!is_string($content)) {
-            throw new HttpException("$url failed:\nNo content");
         }
 
         return $content;

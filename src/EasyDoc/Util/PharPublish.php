@@ -9,22 +9,16 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
     /**
      * The total limit of all the phar files, size in bytes.
      * 94.371.840 B = 90 MB.
-     *
-     * @var int
      */
-    protected $totalSizeLimit = SizeLimiter::DEFAULT_MAXIMUM_SIZE;
+    protected int $totalSizeLimit = SizeLimiter::DEFAULT_MAXIMUM_SIZE;
 
     /**
      * The minimum size in bytes a PHAR file must have to be stored.
-     *
-     * @var int
      */
-    protected $pharMinimumSize = SizeChecker::DEFAULT_MINIMUM_PHAR_SIZE;
+    protected int $pharMinimumSize = SizeChecker::DEFAULT_MINIMUM_PHAR_SIZE;
 
     /**
      * Get the total limit of all the phar files, size in bytes.
-     *
-     * @return int
      */
     public function getTotalSizeLimit(): int
     {
@@ -33,8 +27,6 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
 
     /**
      * Set the total limit of all the phar files, size in bytes.
-     *
-     * @param int $totalSizeLimit
      */
     public function setTotalSizeLimit(int $totalSizeLimit): void
     {
@@ -43,8 +35,6 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
 
     /**
      * Get the minimum size in bytes a PHAR file must have to be stored.
-     *
-     * @return int
      */
     public function getPharMinimumSize(): int
     {
@@ -53,8 +43,6 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
 
     /**
      * Set the minimum size in bytes a PHAR file must have to be stored.
-     *
-     * @param int $totalSizeLimit
      */
     public function setPharMinimumSize(int $pharMinimumSize): void
     {
@@ -74,7 +62,7 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
         // We get the releases from the GitHub API
         $releases = $this->json('releases');
 
-        $releaseVersions = array_map(static function ($release): string {
+        $releaseVersions = array_map(static function (object $release): string {
             return $release->tag_name;
         }, $releases);
 
@@ -121,7 +109,7 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
         }
     }
 
-    protected function write(string $message, ?Writer $output, string $color = null, string $background = null): void
+    protected function write(string $message, ?Writer $output, ?string $color = null, ?string $background = null): void
     {
         if (!$output) {
             echo $message;
@@ -153,16 +141,12 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
     /**
      * Publish the latest stable version, this will filter out all draft and prerelease versions.
      *
-     * @param $releases
-     * @param string $fileName
-     * @param Writer|null $output
-     *
-     * @return int
+     * @param object[] $releases
      */
-    private function publishLatestVersion($releases, string $fileName, ?Writer $output): int
+    private function publishLatestVersion(array $releases, string $fileName, ?Writer $output): int
     {
         // we filter out the draft and prereleases
-        $stableReleases = array_filter($releases, static function ($release) {
+        $stableReleases = array_filter($releases, static function (object $release): bool {
             if (isset($release->draft) && $release->draft) {
                 return false;
             }
@@ -171,7 +155,7 @@ class PharPublish extends GitHubApi implements PharPublisher, SizeLimiter, SizeC
             }
             return true;
         });
-        $stableReleases = array_map(static function ($release): string {
+        $stableReleases = array_map(static function (object $release): string {
             return $release->tag_name;
         }, $stableReleases);
 

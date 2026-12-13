@@ -11,44 +11,26 @@ class EasyDoc extends SimpleCli
 {
     use Verbose;
 
-    /**
-     * @var string|null
-     */
-    protected $layout;
+    protected ?string $layout = null;
 
-    /**
-     * @var array
-     */
-    protected $extensions = [];
+    protected array $extensions = [];
 
-    /**
-     * @param bool $verbose
-     */
-    public function setVerbose(bool $verbose)
+    public function setVerbose(bool $verbose): void
     {
         $this->verbose = $verbose;
     }
 
-    /**
-     * @return bool
-     */
     public function isVerbose(): bool
     {
         return $this->verbose;
     }
 
-    /**
-     * @param string|null $layout
-     */
-    public function setLayout(?string $layout)
+    public function setLayout(?string $layout): void
     {
         $this->layout = $layout;
     }
 
-    /**
-     * @param array $extensions
-     */
-    public function setExtensions(array $extensions)
+    public function setExtensions(array $extensions): void
     {
         $this->extensions = [];
 
@@ -70,8 +52,6 @@ class EasyDoc extends SimpleCli
 
     /**
      * Create a directory or empty it if it exists.
-     *
-     * @param string $websiteDirectory
      */
     public function initializeDirectory(string $websiteDirectory): void
     {
@@ -83,16 +63,19 @@ class EasyDoc extends SimpleCli
     /**
      * Build the website directory and create HTML files from RST sources.
      *
-     * @param string   $websiteDirectory Output directory
-     * @param string   $assetsDirectory  Directory with static assets
-     * @param string   $sourceDirectory  Directory containing .rst files
-     * @param string   $baseHref         Base of link to be used if website is deployed in a folder URI
-     * @param string   $index            Optional index file to be copied as index.html after the build
-     *
-     * @return void
+     * @param string      $websiteDirectory Output directory
+     * @param string|null $assetsDirectory  Directory with static assets
+     * @param string|null $sourceDirectory  Directory containing .rst files
+     * @param string      $baseHref         Base of link to be used if website is deployed in a folder URI
+     * @param string|null $index            Optional index file to be copied as index.html after the build
      */
-    public function build(string $websiteDirectory, ?string $assetsDirectory, ?string $sourceDirectory, string $baseHref, string $index = null): void
-    {
+    public function build(
+        string $websiteDirectory,
+        ?string $assetsDirectory,
+        ?string $sourceDirectory,
+        string $baseHref,
+        ?string $index = null,
+    ): void {
         $this->info('Copying assets from '.var_export($assetsDirectory, true));
         $assetsDirectory && @is_dir($assetsDirectory)
             ? $this->copyDirectory($assetsDirectory, $websiteDirectory)
@@ -115,8 +98,6 @@ class EasyDoc extends SimpleCli
 
     /**
      * Display message in cyan if verbose mode is on.
-     *
-     * @param string $message
      */
     public function info(string $message): void
     {
@@ -127,10 +108,6 @@ class EasyDoc extends SimpleCli
 
     /**
      * Include a PHP file and returns the output buffered.
-     *
-     * @param string $file
-     *
-     * @return string
      */
     protected function evaluatePhpFile(string $file, array $locals = []): string
     {
@@ -146,12 +123,8 @@ class EasyDoc extends SimpleCli
 
     /**
      * Remove a directory and all sub-directories and files inside.
-     *
-     * @param string $directory
-     *
-     * @return void
      */
-    protected function removeDirectory($directory)
+    protected function removeDirectory(string $directory): void
     {
         if (!($dir = @opendir($directory))) {
             return;
@@ -178,13 +151,8 @@ class EasyDoc extends SimpleCli
 
     /**
      * Deep copy a directory with all content to another directory.
-     *
-     * @param string $source
-     * @param string $destination
-     *
-     * @return void
      */
-    protected function copyDirectory($source, $destination)
+    protected function copyDirectory(string $source, string $destination): void
     {
         $dir = opendir($source);
         @mkdir($destination);
@@ -209,16 +177,19 @@ class EasyDoc extends SimpleCli
     /**
      * Create HTML files from RST sources.
      *
-     * @param string   $dir
-     * @param string   $websiteDirectory Output directory
-     * @param string   $sourceDirectory  Directory containing .rst files
-     * @param string   $baseHref         Base of link to be used if website is deployed in a folder URI
-     * @param string   $base             Base path for recursion
-     *
-     * @return void
+     * @param string $dir
+     * @param string $websiteDirectory Output directory
+     * @param string $sourceDirectory  Directory containing .rst files
+     * @param string $baseHref         Base of link to be used if website is deployed in a folder URI
+     * @param string $base             Base path for recursion
      */
-    protected function buildWebsite($dir, $websiteDirectory, $sourceDirectory, $baseHref, $base = '')
-    {
+    protected function buildWebsite(
+        string $dir,
+        string $websiteDirectory,
+        string $sourceDirectory,
+        string $baseHref,
+        string $base = '',
+    ): void {
         foreach (scandir($dir) as $item) {
             if (substr($item, 0, 1) === '.') {
                 continue;
@@ -248,7 +219,7 @@ class EasyDoc extends SimpleCli
             $uri = $base.'/'.substr($item, 0, -strlen($extension) - 1).'.html';
 
             $menu = $this->buildMenu($uri, $sourceDirectory, $baseHref);
-            $layout = file_exists($this->layout) ? $this->layout : __DIR__.'/defaultLayout.php';
+            $layout = $this->layout !== null && file_exists($this->layout) ? $this->layout : __DIR__.'/defaultLayout.php';
 
             file_put_contents($websiteDirectory.$uri, $this->evaluatePhpFile($layout, [
                 'content' => $content,
@@ -263,10 +234,8 @@ class EasyDoc extends SimpleCli
      * Check if the node is index (that is skipped in the building of the menu)
      *
      * @param SimpleXMLElement $node menu item node
-     *
-     * @return bool
      */
-    protected function isIndex($node)
+    protected function isIndex(SimpleXMLElement $node): bool
     {
         foreach ($node->attributes() as $name => $value) {
             if ($name === 'index' && strval($value[0]) === 'true') {
@@ -281,10 +250,8 @@ class EasyDoc extends SimpleCli
      * Check if the item is hidden (that is skipped in the building of the menu)
      *
      * @param SimpleXMLElement $node menu item node
-     *
-     * @return bool
      */
-    protected function isHidden($node)
+    protected function isHidden(SimpleXMLElement $node): bool
     {
         foreach ($node->attributes() as $name => $value) {
             if ($name === 'display' && strval($value[0]) === 'false') {
@@ -301,8 +268,6 @@ class EasyDoc extends SimpleCli
      * @param string $uri             URI of the current page
      * @param string $sourceDirectory Directory containing .rst files
      * @param string $baseHref        Base of link to be used if website is deployed in a folder URI
-     *
-     * @return string
      */
     protected function buildPhpMenu(string $uri, string $sourceDirectory, string $baseHref): string
     {
@@ -363,8 +328,6 @@ class EasyDoc extends SimpleCli
      * @param string $uri             URI of the current page
      * @param string $sourceDirectory Directory containing .rst files
      * @param string $baseHref        Base of link to be used if website is deployed in a folder URI
-     *
-     * @return string
      */
     protected function buildXmlMenu(string $uri, string $sourceDirectory, string $baseHref): string
     {
@@ -422,9 +385,6 @@ class EasyDoc extends SimpleCli
 
     /**
      * Return a path trimmed from its extension.
-     *
-     * @param string $path
-     * @return string
      */
     protected function trimExtension(string $path): string
     {
@@ -443,8 +403,6 @@ class EasyDoc extends SimpleCli
      * @param string $uri             URI of the current page
      * @param string $sourceDirectory Directory containing .rst files
      * @param string $baseHref        Base of link to be used if website is deployed in a folder URI
-     *
-     * @return string
      */
     protected function buildMenu(string $uri, string $sourceDirectory, string $baseHref): string
     {

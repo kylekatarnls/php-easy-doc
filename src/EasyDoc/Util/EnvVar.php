@@ -4,30 +4,22 @@ namespace EasyDoc\Util;
 
 class EnvVar
 {
-    /**
-     * @var array|null
-     */
-    protected static $settings = null;
+    protected static ?array $settings = null;
 
-    /**
-     * @var string|null
-     */
-    protected $value;
+    protected ?string $value;
 
     public function __construct(string $var)
     {
         if (static::$settings === null) {
-            static::$settings = file_exists('.env') ? parse_ini_file('.env') : [];
-            echo (file_exists('.env') ? '.env file loaded:'.implode('', array_map(function ($key) {
+            static::$settings = file_exists('.env') ? (parse_ini_file('.env') ?: []) : [];
+            echo (file_exists('.env') ? '.env file loaded:'.implode('', array_map(static function (string $key): string {
                 return "\n - $key";
             }, array_keys(static::$settings))) : 'no .env file.')."\n";
         }
 
-        $this->value = getenv($var);
+        $value = getenv($var);
 
-        if ($this->value === false) {
-            $this->value = isset(static::$settings[$var]) ? static::$settings[$var] : null;
-        }
+        $this->value = $value === false ? (static::$settings[$var] ?? null) : $value;
     }
 
     public function getValue(): ?string
@@ -45,7 +37,7 @@ class EnvVar
         static::$settings = null;
     }
 
-    public static function toString($var)
+    public static function toString(string $var): string
     {
         return (new static($var))->__toString();
     }

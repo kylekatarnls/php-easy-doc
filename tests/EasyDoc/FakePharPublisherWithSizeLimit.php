@@ -8,36 +8,17 @@ use SimpleCli\Writer;
 
 class FakePharPublisherWithSizeLimit implements PharPublisher, SizeLimiter
 {
-    /**
-     * @var static
-     */
-    public static $lastPublisher = null;
+    public static ?self $lastPublisher = null;
 
-    /**
-     * @var string
-     */
-    public $defaultRepository;
+    public ?Writer $output = null;
 
-    /**
-     * @var string
-     */
-    public $downloadDirectory;
+    public ?int $sizeLimit = null;
 
-    /**
-     * @var Writer
-     */
-    public $output;
-
-    /**
-     * @var int
-     */
-    public $sizeLimit;
-
-    public function __construct(string $defaultRepository, string $downloadDirectory)
-    {
+    public function __construct(
+        public string $defaultRepository,
+        public string $downloadDirectory,
+    ) {
         static::$lastPublisher = $this;
-        $this->defaultRepository = $defaultRepository;
-        $this->downloadDirectory = $downloadDirectory;
     }
 
     public function publishPhar(?Writer $output = null, ?string $fileName = null): void
