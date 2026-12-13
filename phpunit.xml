@@ -2,17 +2,20 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
          colors="true"
-         forceCoversAnnotation="true"
+         requireCoverageMetadata="true"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
 >
-    <filter>
-        <whitelist>
+    <source>
+        <include>
             <directory>src/EasyDoc</directory>
-            <exclude>
-                <file>src/EasyDoc/defaultLayout.php</file>
-            </exclude>
-        </whitelist>
-    </filter>
+        </include>
+        <exclude>
+            <file>src/EasyDoc/defaultLayout.php</file>
+        </exclude>
+    </source>
 
     <testsuites>
         <testsuite name="EasyDoc">
