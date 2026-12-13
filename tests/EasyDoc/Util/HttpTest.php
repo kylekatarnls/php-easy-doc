@@ -25,7 +25,7 @@ class HttpTest extends TestCase
     }
 
     /**
-     * @covers \EasyDoc\Exception\HttpException::<public>
+     * @covers \EasyDoc\Exception\HttpException::__construct
      * @covers ::request
      */
     public function testRequestError()
@@ -57,7 +57,7 @@ class HttpTest extends TestCase
     }
 
     /**
-     * @covers \EasyDoc\Exception\HttpException::<public>
+     * @covers \EasyDoc\Exception\HttpException::__construct
      * @covers ::request
      */
     public function testRequestTokenError()
