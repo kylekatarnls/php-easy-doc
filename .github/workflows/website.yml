@@ -1,0 +1,78 @@
+name: Website
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          tools: composer:v2
+          coverage: none
+
+      - name: Get composer cache directory
+        id: composer-cache
+        shell: bash
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: "website-${{ hashFiles('**/composer.json') }}"
+          restore-keys: "website-"
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-progress
+
+      - name: Build the website
+        run: php bin/easy-doc build --verbose
+        env:
+          BASE_HREF: /${{ github.event.repository.name }}
+
+      - name: Upload the website
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/website
+
+  deploy:
+    name: Deploy
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+
+    needs: build
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
